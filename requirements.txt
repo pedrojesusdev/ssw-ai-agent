@@ -1,0 +1,35 @@
+fastapi==0.110.0
+uvicorn==0.27.1
+python-multipart==0.0.9
+pydantic==2.6.3
+pydantic-settings==2.2.1
+
+# Processamento de imagem
+opencv-python-headless==4.9.0.80
+Pillow==10.2.0
+numpy==1.26.4
+scikit-image==0.22.0
+imutils==0.5.4
+
+# OCR
+easyocr==1.7.1
+pytesseract==0.3.10
+
+# HTTP / Integração
+httpx==0.27.0
+requests==2.31.0
+
+# Fila assíncrona
+redis==5.0.1
+celery==5.3.6
+
+# Banco de dados
+sqlalchemy==2.0.28
+aiosqlite==0.20.0
+
+# Utilitários
+python-dotenv==1.0.1
+python-jose==3.3.0
+passlib==1.7.4
+loguru==0.7.2
+tenacity==8.2.3
