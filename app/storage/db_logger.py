@@ -80,9 +80,11 @@ async def salvar_resultado(resultado: RespostaProcessamento):
             )
             session.add(registro)
             await session.commit()
+            await session.refresh(registro)
         except Exception as e:
             logger.error(f"Erro ao salvar resultado no banco: {e}")
             await session.rollback()
+            raise
 
 
 async def buscar_job(job_id: str) -> Optional[StatusJob]:

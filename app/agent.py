@@ -52,13 +52,13 @@ class AgentSSW:
 
         try:
             # Etapa 1: Salvar imagem original
-            logger.debug(f"[{job_id}] Etapa 1/7: Salvando imagem original")
+            logger.debug(f"[{job_id}] Etapa 1/8: Salvando imagem original")
             caminho_original = await asyncio.to_thread(
                 salvar_imagem, dados_imagem, job_id, "original"
             )
 
             # Etapa 2: Processar imagem
-            logger.debug(f"[{job_id}] Etapa 2/7: Iniciando correção de imagem")
+            logger.debug(f"[{job_id}] Etapa 2/8: Iniciando correção de imagem")
             imagem_corrigida, metadados_imagem = await asyncio.to_thread(
                 processar_imagem_completo, dados_imagem, job_id
             )
@@ -75,7 +75,7 @@ class AgentSSW:
             )
 
             # Etapa 3: Validar qualidade
-            logger.debug(f"[{job_id}] Etapa 3/7: Validando qualidade (score={resultado.imagem.score_qualidade})")
+            logger.debug(f"[{job_id}] Etapa 3/8: Validando qualidade (score={resultado.imagem.score_qualidade})")
 
             if resultado.imagem.score_qualidade < settings.IMAGEM_SCORE_MINIMO:
                 logger.warning(
@@ -87,7 +87,6 @@ class AgentSSW:
                     f"Imagem com qualidade insuficiente (score {resultado.imagem.score_qualidade}/100). "
                     f"Por favor, tire uma nova foto com melhor iluminação e enquadramento."
                 )
-                await salvar_resultado(resultado)
                 return resultado
 
             # Salvar imagem processada
@@ -96,13 +95,13 @@ class AgentSSW:
             )
 
             # Etapa 4: Classificar documento
-            logger.debug(f"[{job_id}] Etapa 4/7: Classificando tipo de documento")
+            logger.debug(f"[{job_id}] Etapa 4/8: Classificando tipo de documento")
             tipo = await asyncio.to_thread(classificar_documento, imagem_corrigida)
             resultado.tipo_documento = TipoDocumento(tipo)
             logger.info(f"[{job_id}] Documento classificado como: {resultado.tipo_documento}")
 
             # Etapa 5: OCR - Extrair dados
-            logger.debug(f"[{job_id}] Etapa 5/7: Executando OCR")
+            logger.debug(f"[{job_id}] Etapa 5/8: Executando OCR")
             dados_extraidos = await asyncio.to_thread(
                 extrair_dados_ocr, imagem_corrigida
             )
@@ -126,11 +125,10 @@ class AgentSSW:
                     "Imagem processada, porém não foi possível extrair o número do CTe. "
                     "Verifique os dados manualmente no SSW."
                 )
-                await salvar_resultado(resultado)
                 return resultado
 
             # Etapa 6: Verificar CTe no SSW
-            logger.debug(f"[{job_id}] Etapa 6/7: Verificando CTe {resultado.dados_extraidos.numero_cte} no SSW")
+            logger.debug(f"[{job_id}] Etapa 6/8: Verificando CTe {resultado.dados_extraidos.numero_cte} no SSW")
             cte_existe = await verificar_cte_no_ssw(
                 resultado.dados_extraidos.numero_cte or resultado.dados_extraidos.chave_acesso
             )
@@ -143,11 +141,10 @@ class AgentSSW:
                     f"Atenção: CTe {resultado.dados_extraidos.numero_cte} não localizado no SSW. "
                     "Verifique se o número está correto."
                 )
-                await salvar_resultado(resultado)
                 return resultado
 
             # Etapa 7: Enviar para SSW
-            logger.debug(f"[{job_id}] Etapa 7/7: Enviando para a API SSW")
+            logger.debug(f"[{job_id}] Etapa 7/8: Enviando para a API SSW")
             ssw_ok, ssw_mensagem = await enviar_para_ssw(
                 imagem_bytes=imagem_corrigida,
                 dados=resultado.dados_extraidos,
@@ -169,6 +166,7 @@ class AgentSSW:
             resultado.mensagem = f"Erro interno no processamento: {str(e)}"
 
         finally:
+            logger.debug(f"[{job_id}] Etapa 8/8: Persistindo resultado no banco")
             await salvar_resultado(resultado)
 
         return resultado

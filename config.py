@@ -3,7 +3,7 @@
 #Lê variáveis de ambiente do arquivo .env automaticamente.
 
 import os
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
 from pathlib import Path
 
@@ -17,28 +17,28 @@ class Settings(BaseSettings):
     HOST: str = "0.0.0.0"
     PORT: int = 8000
     DEBUG: bool = False
-    SECRET_KEY: str = Field(default="troque-esta-chave-em-producao-123456")
+    SECRET_KEY: str = Field(default="troque-esta-chave-em-producao-123456", min_length=24)
 
     # API SSW
     SSW_BASE_URL: str = Field(default="https://api.ssw.inf.br")
-    SSW_API_TOKEN: str = Field(default="SEU_TOKEN_SSW_AQUI")
-    SSW_TIMEOUT_SECONDS: int = 30
-    SSW_MAX_RETRIES: int = 3
+    SSW_API_TOKEN: str = Field(default="SEU_TOKEN_SSW_AQUI", min_length=10)
+    SSW_TIMEOUT_SECONDS: int = Field(default=30, ge=1)
+    SSW_MAX_RETRIES: int = Field(default=3, ge=0, le=10)
     SSW_ENDPOINT_DOCUMENTO: str = "/v1/documento/imagem"
     SSW_ENDPOINT_CTE: str = "/v1/cte/{cte_numero}"
 
     # Processamento de Imagem
-    IMAGEM_SCORE_MINIMO: int = 65          # Score mínimo para aceitar imagem (0-100)
+    IMAGEM_SCORE_MINIMO: int = Field(default=65, ge=0, le=100)  # Score mínimo para aceitar imagem (0-100)
     IMAGEM_LARGURA_MINIMA: int = 800       # Pixels
     IMAGEM_ALTURA_MINIMA: int = 600        # Pixels
     IMAGEM_LARGURA_ALVO: int = 1600        # Redimensionamento alvo
     IMAGEM_ALTURA_ALVO: int = 1200
-    IMAGEM_QUALIDADE_JPEG: int = 92        # Qualidade de compressão JPEG (1-100)
-    IMAGEM_TAMANHO_MAX_MB: float = 10.0    # Tamanho máximo de upload em MB
+    IMAGEM_QUALIDADE_JPEG: int = Field(default=92, ge=1, le=100)  # Qualidade de compressão JPEG (1-100)
+    IMAGEM_TAMANHO_MAX_MB: float = Field(default=10.0, gt=0)  # Tamanho máximo de upload em MB
 
     # OCR
-    OCR_IDIOMAS: list = ["pt", "en"]
-    OCR_CONFIANCA_MINIMA: float = 0.80     # 80% de confiança mínima por campo
+    OCR_IDIOMAS: list[str] = ["pt", "en"]
+    OCR_CONFIANCA_MINIMA: float = Field(default=0.80, ge=0, le=1)  # 80% de confiança mínima por campo
     TESSERACT_CMD: str = "/usr/bin/tesseract"
     TESSERACT_LANG: str = "por+eng"
 
@@ -56,17 +56,18 @@ class Settings(BaseSettings):
     FILA_NOME: str = "imagens_ssw"
 
     # Rate Limiting
-    RATE_LIMIT_REQUISICOES: int = 100
-    RATE_LIMIT_JANELA_SEGUNDOS: int = 60
+    RATE_LIMIT_REQUISICOES: int = Field(default=100, ge=1)
+    RATE_LIMIT_JANELA_SEGUNDOS: int = Field(default=60, ge=1)
 
     # Retenção de dados (LGPD)
-    RETENCAO_IMAGENS_DIAS: int = 90
-    RETENCAO_LOGS_DIAS: int = 365
+    RETENCAO_IMAGENS_DIAS: int = Field(default=90, ge=1)
+    RETENCAO_LOGS_DIAS: int = Field(default=365, ge=1)
 
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        case_sensitive = True
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=True,
+    )
 
 
 settings = Settings()
